@@ -1,4 +1,3 @@
-```yaml
 name: Build FakeCall21 APK
 
 on:
@@ -16,62 +15,49 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: FakeCall21
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - name: Check out repository
+        uses: actions/checkout@v4
 
       - name: Set up Java 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-      - name: Locate Android SDK
-        shell: bash
+      - name: Install Android SDK packages
         run: |
-          echo "ANDROID_HOME=${ANDROID_HOME}" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=${ANDROID_HOME}" >> "$GITHUB_ENV"
-
-      - name: Install Android SDK components
-        shell: bash
-        run: |
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" \
-            -type f -name sdkmanager | sort -V | tail -n 1)"
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: Android SDK Manager not found."
-            exit 1
-          fi
-
-          echo "Using: $SDKMANAGER"
-
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      - name: Prepare Gradle wrapper
+      - name: Verify project
         run: |
-          test -f gradlew
-          chmod +x gradlew
+          test -f settings.gradle
+          test -f build.gradle
+          test -f app/build.gradle
+          test -f app/src/main/AndroidManifest.xml
 
       - name: Build APK
-        run: ./gradlew --no-daemon clean assembleDebug
+        run: gradle --no-daemon clean assembleDebug
 
       - name: Verify APK
-        shell: bash
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
-
-          if [ ! -f "$APK" ]; then
-            echo "ERROR: APK was not generated."
-            exit 1
-          fi
-
-          echo "APK successfully generated:"
+          test -s "$APK"
           ls -lh "$APK"
           sha256sum "$APK"
 
@@ -79,7 +65,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FakeCall21-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: FakeCall21/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-```
