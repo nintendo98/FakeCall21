@@ -28,7 +28,7 @@ public final class NativeCallManager {
         if (telecom == null) throw new IllegalStateException("Android Telecom service is unavailable");
 
         PhoneAccount account = new PhoneAccount.Builder(getHandle(context), "Fake Call 21")
-                .setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER)
+                .setCapabilities(0)
                 .addSupportedUriScheme("tel")
                 .build();
         telecom.registerPhoneAccount(account);
