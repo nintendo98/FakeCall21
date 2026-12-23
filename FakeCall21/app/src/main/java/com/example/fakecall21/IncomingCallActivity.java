@@ -19,6 +19,7 @@ public class IncomingCallActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON|WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
         ((NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE)).cancel(78);
         String name=getIntent().getStringExtra("name"); String number=getIntent().getStringExtra("number"); if(name==null)name="Unknown caller"; if(number==null)number="";
+        final String callerName = name;
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setGravity(Gravity.CENTER); root.setPadding(dp(28),dp(30),dp(28),dp(30)); root.setBackgroundColor(Color.rgb(25,43,59));
         TextView label=new TextView(this); label.setText("INCOMING CALL"); label.setTextSize(14); label.setTextColor(Color.LTGRAY); label.setGravity(Gravity.CENTER); root.addView(label);
         TextView avatar=new TextView(this); avatar.setText("●"); avatar.setTextSize(72); avatar.setTextColor(Color.rgb(130,177,211)); avatar.setGravity(Gravity.CENTER); LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(145)); root.addView(avatar,ap);
@@ -27,7 +28,7 @@ public class IncomingCallActivity extends Activity {
         Button answer=new Button(this); answer.setText("ANSWER (SIMULATED)"); answer.setTextColor(Color.WHITE); answer.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(39,166,92))); root.addView(answer,new LinearLayout.LayoutParams(-1,dp(58)));
         LinearLayout.LayoutParams dpb=new LinearLayout.LayoutParams(-1,dp(58)); dpb.topMargin=dp(14);
         Button decline=new Button(this); decline.setText("DECLINE"); decline.setTextColor(Color.WHITE); decline.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(205,64,64))); root.addView(decline,dpb);
-        answer.setOnClickListener(v->{ showConnected(root,name); });
+        answer.setOnClickListener(v -> showConnected(root, callerName));
         decline.setOnClickListener(v->finish());
         setContentView(root);
     }
